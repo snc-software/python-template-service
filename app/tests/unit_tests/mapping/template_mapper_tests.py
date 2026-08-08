@@ -1,8 +1,8 @@
+import template_service.features.templates.template_mapper as mapper
 from template_service.contracts.template import CreateTemplateRequest
 from template_service.features.templates.domain.template_models import TemplateModel
 from template_service.features.templates.persistence.template_entities import Template
 from tests.builders.template_builders import TemplateAutoFixture
-import template_service.features.templates.template_mapper as mapper
 
 
 class TemplateMapperTests:
@@ -20,8 +20,7 @@ class TemplateMapperTests:
         deleted = False
         template_model = TemplateAutoFixture.generate(TemplateModel)
 
-        template = mapper.map_from_domain_to_persistence(
-            template_model, deleted)
+        template = mapper.map_from_domain_to_persistence(template_model, deleted)
 
         assert template.Id == template_model.id
         assert template.Name == template_model.name
@@ -44,5 +43,5 @@ class TemplateMapperTests:
 
         assert template_response.id == template_model.id
         assert template_response.name == template_model.name
-        assert template_response.createdTimestamp == template_model.created_timestamp
-        assert template_response.updatedTimestamp == template_model.updated_timestamp
+        assert template_response.created_timestamp == template_model.created_timestamp
+        assert template_response.updated_timestamp == template_model.updated_timestamp

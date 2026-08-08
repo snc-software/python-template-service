@@ -1,32 +1,28 @@
-from typing import List, Optional
 from uuid import UUID
 
 from ....infrastructure.postgres.persistence_controller import PersistenceController
 from .template_entities import Template
 
 
-async def get_by_id(
-    pc: PersistenceController, template_id: UUID
-) -> Optional[Template]:
+async def get_by_id(pc: PersistenceController, template_id: UUID) -> Template | None:
     row = await pc.query_single_or_default(
         """
         SELECT "Id", "Name", "CreatedTimestamp", "UpdatedTimestamp", "Deleted"
         FROM public."Templates"
-        WHERE "Id" = :template_id AND "Deleted" = False
+        WHERE "Id" = :template_id AND "Deleted" = FALSE
         """,
         {"template_id": template_id},
     )
     return Template(**row) if row else None
 
 
-async def get_all(
-    pc: PersistenceController, limit: int, offset: int
-) -> List[Template]:
+async def get_page(pc: PersistenceController, limit: int, offset: int) -> list[Template]:
     rows = await pc.query(
         """
         SELECT "Id", "Name", "CreatedTimestamp", "UpdatedTimestamp", "Deleted"
         FROM public."Templates"
-        WHERE "Deleted" = False
+        WHERE "Deleted" = FALSE
+        ORDER BY "CreatedTimestamp" DESC, "Id"
         LIMIT :limit OFFSET :offset
         """,
         {"limit": limit, "offset": offset},
@@ -37,7 +33,21 @@ async def get_all(
 async def count(pc: PersistenceController) -> int:
     row = await pc.query_single(
         """
-        SELECT COUNT(*) AS total FROM public."Templates" WHERE "Deleted" = FALSE
+        SELECT COUNT(*) AS "Total"
+        FROM public."Templates"
+        WHERE "Deleted" = FALSE
         """
     )
-    return int(row["total"])
+    return int(row["Total"])
+
+
+async def exists(pc: PersistenceController, template_id: UUID) -> bool:
+    row = await pc.query_single_or_default(
+        """
+        SELECT 1 AS "Found"
+        FROM public."Templates"
+        WHERE "Id" = :template_id AND "Deleted" = FALSE
+        """,
+        {"template_id": template_id},
+    )
+    return row is not None

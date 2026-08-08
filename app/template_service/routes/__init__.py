@@ -1,14 +1,20 @@
+"""Router auto-discovery: any module here exposing `router: APIRouter` is registered."""
+
 import importlib
 import pkgutil
 
 from fastapi import APIRouter
 
+__all__ = ["routers"]
+
 routers: list[APIRouter] = []
 
-package_name = __name__
+for module_info in sorted(
+    pkgutil.walk_packages(__path__, prefix=f"{__name__}."),
+    key=lambda info: info.name,
+):
+    module = importlib.import_module(module_info.name)
+    router = getattr(module, "router", None)
 
-for module_info in pkgutil.iter_modules(__path__):
-    module = importlib.import_module(f"{package_name}.{module_info.name}")
-
-    if hasattr(module, "router") and isinstance(module.router, APIRouter):
-        routers.append(module.router)
+    if isinstance(router, APIRouter):
+        routers.append(router)
