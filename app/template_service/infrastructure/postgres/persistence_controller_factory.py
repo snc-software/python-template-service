@@ -1,10 +1,18 @@
-from sqlalchemy.ext.asyncio import AsyncEngine
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
-from .persistence_controller import PersistenceController
 from .connection_factory import get_engine
+from .persistence_controller import PersistenceController
 
 
-async def create_persistence_controller() -> PersistenceController:
-    engine = get_engine()
-    connection = await engine.connect()
-    return PersistenceController(connection)
+@asynccontextmanager
+async def create_persistence_controller() -> AsyncGenerator[PersistenceController]:
+    """
+    Open a unit of work for the duration of the `async with` block.
+
+    On exit the transaction is rolled back unless `save_changes()` was called,
+    and the connection is returned to the pool either way.
+    """
+    connection = await get_engine().connect()
+    async with PersistenceController(connection) as controller:
+        yield controller

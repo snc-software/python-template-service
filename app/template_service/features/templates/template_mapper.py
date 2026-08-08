@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from ...contracts.template import CreateTemplateRequest, TemplateResponse
@@ -16,7 +16,9 @@ def map_from_persistence_to_domain(template: Template) -> TemplateModel:
     )
 
 
-def map_from_domain_to_persistence(template_model: TemplateModel, deleted: bool = False) -> Template:
+def map_from_domain_to_persistence(
+    template_model: TemplateModel, deleted: bool = False
+) -> Template:
     """Map from domain TemplateModel to persistence Template"""
     return Template(
         Id=template_model.id,
@@ -29,7 +31,7 @@ def map_from_domain_to_persistence(template_model: TemplateModel, deleted: bool 
 
 def map_from_contract_to_domain(create_template_request: CreateTemplateRequest) -> TemplateModel:
     """Map from request contract CreateTemplateRequest to domain TemplateModel"""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return TemplateModel(
         id=uuid4(),
         name=create_template_request.name,
@@ -43,6 +45,6 @@ def map_from_domain_to_response(template_model: TemplateModel) -> TemplateRespon
     return TemplateResponse(
         id=template_model.id,
         name=template_model.name,
-        createdTimestamp=template_model.created_timestamp,
-        updatedTimestamp=template_model.updated_timestamp,
+        created_timestamp=template_model.created_timestamp,
+        updated_timestamp=template_model.updated_timestamp,
     )
